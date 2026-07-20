@@ -1,0 +1,8 @@
+# Local development / producers
+boto3>=1.34
+kafka-python>=2.0.2
+aws-msk-iam-sasl-signer-python>=1.0
+
+# Testing (Spark jobs run these transforms locally)
+pyspark>=3.5,<4.0
+pytest>=8.0

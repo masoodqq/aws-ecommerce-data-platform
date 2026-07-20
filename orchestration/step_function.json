@@ -1,0 +1,94 @@
+{
+  "Comment": "Nightly batch pipeline: crawl raw -> Glue raw-to-curated -> transient EMR aggregations -> alert on failure",
+  "StartAt": "StartCrawler",
+  "States": {
+    "StartCrawler": {
+      "Type": "Task",
+      "Parameters": { "Name": "${crawler_name}" },
+      "Resource": "arn:aws:states:::aws-sdk:glue:startCrawler",
+      "Catch": [
+        { "ErrorEquals": ["Glue.CrawlerRunningException"], "Next": "RunGlueJob" },
+        { "ErrorEquals": ["States.ALL"], "Next": "NotifyFailure" }
+      ],
+      "Next": "RunGlueJob"
+    },
+    "RunGlueJob": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": { "JobName": "${glue_job_name}" },
+      "Retry": [
+        {
+          "ErrorEquals": ["Glue.ConcurrentRunsExceededException"],
+          "IntervalSeconds": 60,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "NotifyFailure" }],
+      "Next": "RunEmrAggregations"
+    },
+    "RunEmrAggregations": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::elasticmapreduce:createCluster.sync",
+      "Parameters": {
+        "Name": "nightly-aggregations",
+        "ReleaseLabel": "${emr_release}",
+        "Applications": [{ "Name": "Spark" }],
+        "ServiceRole": "ecomm-data-platform-dev-emr-service",
+        "JobFlowRole": "ecomm-data-platform-dev-emr-ec2",
+        "LogUri": "s3://${artifacts_bucket}/emr-logs/",
+        "Instances": {
+          "Ec2SubnetId": "${subnet_id}",
+          "EmrManagedMasterSecurityGroup": "${emr_sg}",
+          "EmrManagedSlaveSecurityGroup": "${emr_sg}",
+          "KeepJobFlowAliveWhenNoSteps": false,
+          "InstanceGroups": [
+            {
+              "InstanceRole": "MASTER",
+              "InstanceType": "${emr_instance}",
+              "InstanceCount": 1
+            },
+            {
+              "InstanceRole": "CORE",
+              "InstanceType": "${emr_instance}",
+              "InstanceCount": 2
+            }
+          ]
+        },
+        "Steps": [
+          {
+            "Name": "daily-aggregations",
+            "ActionOnFailure": "TERMINATE_CLUSTER",
+            "HadoopJarStep": {
+              "Jar": "command-runner.jar",
+              "Args": [
+                "spark-submit",
+                "--deploy-mode",
+                "cluster",
+                "s3://${artifacts_bucket}/scripts/emr_daily_aggregations.py",
+                "--lake-bucket",
+                "${lake_bucket}",
+                "--run-date.$",
+                "$$.Execution.StartTime"
+              ]
+            }
+          }
+        ]
+      },
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "NotifyFailure" }],
+      "Next": "Success"
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${alerts_topic}",
+        "Subject": "Nightly batch pipeline FAILED",
+        "Message.$": "$"
+      },
+      "Next": "Fail"
+    },
+    "Success": { "Type": "Succeed" },
+    "Fail": { "Type": "Fail" }
+  }
+}
