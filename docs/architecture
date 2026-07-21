@@ -1,0 +1,62 @@
+digraph "E-Commerce Real-Time & Batch Data Platform" {
+	graph [bgcolor=white fontcolor="#2D3436" fontname="Sans-Serif" fontsize=20 label="E-Commerce Real-Time & Batch Data Platform" nodesep=0.7 pad=0.6 rankdir=LR ranksep=1.1 splines=spline]
+	node [fixedsize=true fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13 height=1.4 imagescale=true labelloc=b shape=box style=rounded width=1.4]
+	edge [color="#7B8894"]
+	"4fc6203c53d44119bd591d1ce3245775" [label="Clickstream &
+order generators" height=2.3 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/onprem/client/users.png" shape=none]
+	subgraph "cluster_Streaming Ingestion" {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label="Streaming Ingestion" labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		"85396505995b4adc87348ef501bb631b" [label="Kinesis
+clickstream" height=2.3 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/analytics/kinesis-data-streams.png" shape=none]
+		"4d8502346b6746edb41408539e6bb2f8" [label=Firehose height=1.9 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/analytics/kinesis-data-firehose.png" shape=none]
+		fb916cf0664c49a8bc2d07d6505f36c2 [label="Anomaly
+detector" height=2.3 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/compute/lambda.png" shape=none]
+		"3a4dc0e8aa36444c9018442d4582e0fb" [label="MSK Serverless
+orders.v1" height=2.3 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/analytics/managed-streaming-for-kafka.png" shape=none]
+	}
+	subgraph "cluster_Real-Time Signals" {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label="Real-Time Signals" labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		"6e7a01fcb4da4b0d92f62d25e2efbe03" [label=Alerts height=1.9 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/integration/simple-notification-service-sns.png" shape=none]
+		d80f1668fa634d8ca709d9120583fb5e [label=DLQ height=1.9 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/integration/simple-queue-service-sqs.png" shape=none]
+	}
+	subgraph "cluster_S3 Lakehouse (medallion)" {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label="S3 Lakehouse (medallion)" labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		"55743f1972864c8487addeef39cfc5a5" [label="raw / bronze" height=1.9 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/storage/simple-storage-service-s3.png" shape=none]
+		"35865019502a473bbc39840ec3358227" [label="curated / silver" height=1.9 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/storage/simple-storage-service-s3.png" shape=none]
+		d31667e7c3d343b69b85f744150c5375 [label="analytics / gold" height=1.9 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/storage/simple-storage-service-s3.png" shape=none]
+	}
+	subgraph "cluster_Stream Processing" {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label="Stream Processing" labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		"757c04bf89fb4c1e8ebf6b209dde5503" [label="Spark Structured
+Streaming" height=2.3 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/analytics/emr.png" shape=none]
+	}
+	subgraph "cluster_Nightly Batch  (Step Functions)" {
+		graph [bgcolor="#E5F5FD" fontname="Sans-Serif" fontsize=12 label="Nightly Batch  (Step Functions)" labeljust=l pencolor="#AEB6BE" rankdir=LR shape=box style=rounded]
+		f69f8be5c8d449dc82558df9c16dd402 [label=Orchestrator height=1.9 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/integration/step-functions.png" shape=none]
+		adb008ee0f2040da9000f558518bc2cb [label=Crawler height=1.9 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/analytics/glue-crawlers.png" shape=none]
+		"467b8cd30bec4b09bcd2321a56c33877" [label="Glue ETL
+raw -> curated" height=2.3 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/analytics/glue.png" shape=none]
+		"287b539ae5c24444834eeb90cbfc3286" [label="Transient EMR
+aggregations" height=2.3 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/analytics/emr.png" shape=none]
+	}
+	"9812ebb8df38403bbb5b6e7a329ff4df" [label="Athena
+analytics" height=2.3 image="/sessions/ecstatic-inspiring-wozniak/.local/lib/python3.10/site-packages/resources/aws/analytics/athena.png" shape=none]
+	"4fc6203c53d44119bd591d1ce3245775" -> "85396505995b4adc87348ef501bb631b" [label=PutRecords dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"85396505995b4adc87348ef501bb631b" -> "4d8502346b6746edb41408539e6bb2f8" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"4d8502346b6746edb41408539e6bb2f8" -> "55743f1972864c8487addeef39cfc5a5" [label="gzip JSON" dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"85396505995b4adc87348ef501bb631b" -> fb916cf0664c49a8bc2d07d6505f36c2 [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	fb916cf0664c49a8bc2d07d6505f36c2 -> "6e7a01fcb4da4b0d92f62d25e2efbe03" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	fb916cf0664c49a8bc2d07d6505f36c2 -> d80f1668fa634d8ca709d9120583fb5e [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13 style=dashed]
+	"4fc6203c53d44119bd591d1ce3245775" -> "3a4dc0e8aa36444c9018442d4582e0fb" [label="IAM auth" dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"3a4dc0e8aa36444c9018442d4582e0fb" -> "757c04bf89fb4c1e8ebf6b209dde5503" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"757c04bf89fb4c1e8ebf6b209dde5503" -> "35865019502a473bbc39840ec3358227" [label=Parquet dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	f69f8be5c8d449dc82558df9c16dd402 -> adb008ee0f2040da9000f558518bc2cb [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	adb008ee0f2040da9000f558518bc2cb -> "467b8cd30bec4b09bcd2321a56c33877" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"55743f1972864c8487addeef39cfc5a5" -> "467b8cd30bec4b09bcd2321a56c33877" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"467b8cd30bec4b09bcd2321a56c33877" -> "35865019502a473bbc39840ec3358227" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	f69f8be5c8d449dc82558df9c16dd402 -> "287b539ae5c24444834eeb90cbfc3286" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"35865019502a473bbc39840ec3358227" -> "287b539ae5c24444834eeb90cbfc3286" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"287b539ae5c24444834eeb90cbfc3286" -> d31667e7c3d343b69b85f744150c5375 [label=Parquet dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+	"287b539ae5c24444834eeb90cbfc3286" -> "6e7a01fcb4da4b0d92f62d25e2efbe03" [label="on failure" dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13 style=dashed]
+	d31667e7c3d343b69b85f744150c5375 -> "9812ebb8df38403bbb5b6e7a329ff4df" [dir=forward fontcolor="#2D3436" fontname="Sans-Serif" fontsize=13]
+}

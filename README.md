@@ -4,6 +4,11 @@ A production-style data engineering project that ingests e-commerce events throu
 
 ## Architecture
 
+![Architecture](docs/architecture.png)
+
+<details>
+<summary>Mermaid source (renders inline on GitHub)</summary>
+
 ```mermaid
 flowchart LR
     subgraph Sources
@@ -26,6 +31,10 @@ flowchart LR
 
     GOLD --> ATHENA[Athena] --> BI[QuickSight / BI]
 ```
+
+</details>
+
+> The AWS-icon diagram above is generated from `docs/architecture_diagram.py` (the [`diagrams`](https://diagrams.mingrammer.com/) library). Regenerate with `python docs/architecture_diagram.py`.
 
 ## What this demonstrates
 
